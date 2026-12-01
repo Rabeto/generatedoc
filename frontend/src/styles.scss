@@ -1,0 +1,190 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f5f6fa;
+  color: #1f2430;
+}
+
+a {
+  color: inherit;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.btn-primary {
+  background: #2b3a67;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #1f2a4d;
+}
+
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #d7dae0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2b3a67, #1f2430);
+}
+
+.auth-card {
+  width: 360px;
+}
+
+.auth-card h1 {
+  margin: 0 0 0.2rem;
+  font-size: 1.4rem;
+}
+
+.subtitle {
+  color: #767c8c;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+}
+
+.step {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #2b3a67;
+  margin: 0 0 0.4rem;
+}
+
+.todo-note {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #9aa0ae;
+  border-top: 1px dashed #e2e4ea;
+  padding-top: 0.75rem;
+  margin-top: 1rem;
+}
+
+.switch {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #767c8c;
+}
+
+.error {
+  color: #c0392b;
+  font-size: 0.85rem;
+  margin-top: -0.5rem;
+}
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 230px;
+  background: #1f2430;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+}
+
+.sidebar .brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #c7cad1;
+}
+
+a.nav-item.active,
+a.nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-right: 0.6rem;
+  flex-shrink: 0;
+}
+
+.nav-hint {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #8b8fa3;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.nav-hint code {
+  color: #c7cad1;
+}
+
+.sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 1rem;
+}
+
+.sidebar-footer .user {
+  font-size: 0.9rem;
+  margin-bottom: 0.8rem;
+}
+
+.sidebar-footer .org {
+  display: block;
+  font-size: 0.75rem;
+  color: #8b8fa3;
+}
+
+.content {
+  flex: 1;
+  padding: 2rem;
+}

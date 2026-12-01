@@ -1,0 +1,30 @@
+<div class="auth-wrapper">
+  <form class="card auth-card" [formGroup]="form" (ngSubmit)="submit()">
+    <h1>Créer un compte</h1>
+    <p class="subtitle">Créez votre organisation : elle sera la seule à voir vos modèles et documents.</p>
+
+    <label>Nom de votre organisation / cabinet</label>
+    <input type="text" formControlName="organization_name" placeholder="Mon Cabinet" />
+
+    <label>Nom d'utilisateur</label>
+    <input type="text" formControlName="username" />
+
+    <label>Email</label>
+    <input type="email" formControlName="email" />
+
+    <label>Mot de passe</label>
+    <input type="password" formControlName="password" />
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button class="btn btn-primary" type="submit" [disabled]="form.invalid || loading()">
+      {{ loading() ? 'Création...' : 'Créer le compte' }}
+    </button>
+
+    <p class="switch">
+      Déjà un compte ? <a routerLink="/login">Se connecter</a>
+    </p>
+  </form>
+</div>

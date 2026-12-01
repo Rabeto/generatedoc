@@ -1,0 +1,27 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">DocGen</div>
+    <nav>
+      <a class="nav-item" routerLink="/templates" routerLinkActive="active">
+        <span class="step-badge">1</span> Modèles
+      </a>
+      <a class="nav-item" routerLink="/documents" routerLinkActive="active">
+        <span class="step-badge">2</span> Documents générés
+      </a>
+    </nav>
+    <p class="nav-hint">
+      Étape 1 — créez un modèle avec des variables <code>{{ '{{' }} variable {{ '}}' }}</code>,
+      puis étape 2 — générez un document à partir de ce modèle.
+    </p>
+    <div class="sidebar-footer">
+      <div class="user">
+        {{ auth.currentUser()?.username }}
+        <span class="org">{{ auth.currentUser()?.organization_name }}</span>
+      </div>
+      <button class="btn" (click)="logout()">Déconnexion</button>
+    </div>
+  </aside>
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

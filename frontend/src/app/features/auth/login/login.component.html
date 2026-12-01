@@ -1,0 +1,24 @@
+<div class="auth-wrapper">
+  <form class="card auth-card" [formGroup]="form" (ngSubmit)="submit()">
+    <h1>DocGen</h1>
+    <p class="subtitle">Connectez-vous à votre espace pour créer des modèles et générer des documents.</p>
+
+    <label>Nom d'utilisateur</label>
+    <input type="text" formControlName="username" placeholder="admin" />
+
+    <label>Mot de passe</label>
+    <input type="password" formControlName="password" placeholder="••••••••" />
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button class="btn btn-primary" type="submit" [disabled]="form.invalid || loading()">
+      {{ loading() ? 'Connexion...' : 'Se connecter' }}
+    </button>
+
+    <p class="switch">
+      Pas de compte ? <a routerLink="/register">Créer un compte</a>
+    </p>
+  </form>
+</div>
