@@ -70,6 +70,7 @@ et côté frontend.
 ```bash
 git clone <ce-repo>
 cd docify-test
+cp backend/.env.example backend/.env   # required: read by docker-compose
 docker compose up --build
 ```
 
