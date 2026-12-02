@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from django.test import SimpleTestCase
 
 from apps.documents.services import build_pdf, extract_variables, render_content
@@ -38,19 +36,17 @@ class RenderContentTests(SimpleTestCase):
 
 
 class BuildPdfTests(SimpleTestCase):
-    generated_at = datetime(2026, 12, 2, 10, 30)
-
     def test_returns_a_pdf(self):
-        pdf = build_pdf("Titre", "Corps du document.", self.generated_at)
+        pdf = build_pdf("Titre", "Corps du document.")
         self.assertTrue(pdf.startswith(b"%PDF"))
 
     def test_escapes_markup_and_special_characters(self):
         # Unescaped "<" or "&" would make ReportLab's paragraph parser fail.
         body = "Jean <b>Dupont</b> & Fils < 100 % > « ok » €\n\nSecond paragraph"
-        pdf = build_pdf("Titre <i> & co", body, self.generated_at)
+        pdf = build_pdf("Titre <i> & co", body)
         self.assertTrue(pdf.startswith(b"%PDF"))
 
     def test_long_body_spans_several_pages(self):
         body = "\n\n".join(["Lorem ipsum dolor sit amet. " * 20] * 30)
-        pdf = build_pdf("Long", body, self.generated_at)
+        pdf = build_pdf("Long", body)
         self.assertGreater(pdf.count(b"/Type /Page\n"), 1)
