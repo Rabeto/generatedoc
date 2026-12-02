@@ -9,12 +9,15 @@
 
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.http import FileResponse, Http404
 from django.utils import timezone
+from django.utils.text import slugify
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from .filters import GeneratedDocumentFilter
 from .models import DocumentTemplate, GeneratedDocument
 from .permissions import HasOrganization
 from .serializers import (
@@ -83,3 +86,44 @@ class DocumentTemplateViewSet(viewsets.ModelViewSet):
 
         output = GeneratedDocumentSerializer(document, context={"request": request})
         return Response(output.data, status=status.HTTP_201_CREATED)
+
+
+class GeneratedDocumentViewSet(viewsets.ReadOnlyModelViewSet):
+    """History of the documents generated in the current user's organization.
+
+    Read-only: a generated document is a record of what was produced and
+    cannot be edited through the API.
+    """
+
+    serializer_class = GeneratedDocumentSerializer
+    permission_classes = [IsAuthenticated, HasOrganization]
+    filterset_class = GeneratedDocumentFilter
+    search_fields = ["template_name"]
+    ordering_fields = ["created_at", "template_name"]
+
+    def get_queryset(self):
+        return GeneratedDocument.objects.filter(
+            organization=self.request.user.organization
+        ).select_related("generated_by")
+
+    @action(detail=True, methods=["get"])
+    def download(self, request, pk=None):
+        """Stream the PDF as an attachment.
+
+        Files are only reachable through this endpoint, which applies the
+        same authentication and tenant scoping as the rest of the API.
+        """
+        document = self.get_object()
+        if not document.file or not document.file.storage.exists(document.file.name):
+            raise Http404("The file of this document is no longer available.")
+
+        filename = (
+            f"{slugify(document.template_name) or 'document'}"
+            f"-{timezone.localtime(document.created_at):%Y-%m-%d}.pdf"
+        )
+        return FileResponse(
+            document.file.open("rb"),
+            as_attachment=True,
+            filename=filename,
+            content_type="application/pdf",
+        )
