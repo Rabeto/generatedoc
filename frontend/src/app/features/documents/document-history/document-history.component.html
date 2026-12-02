@@ -1,0 +1,89 @@
+<section class="card history">
+  <div class="history-header">
+    <h3>Historique des documents générés</h3>
+    <span class="count">{{ count() }} document{{ count() > 1 ? 's' : '' }}</span>
+  </div>
+
+  <form class="filters" [formGroup]="filters" (submit)="$event.preventDefault()">
+    <div class="filter">
+      <label for="filter-template">Modèle</label>
+      <select id="filter-template" formControlName="template">
+        <option value="">Tous les modèles</option>
+        @for (template of templates(); track template.id) {
+          <option [value]="template.id">{{ template.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter">
+      <label for="filter-after">Du</label>
+      <input id="filter-after" type="date" formControlName="created_after" />
+    </div>
+    <div class="filter">
+      <label for="filter-before">Au</label>
+      <input id="filter-before" type="date" formControlName="created_before" />
+    </div>
+    <div class="filter filter-search">
+      <label for="filter-search">Recherche</label>
+      <input id="filter-search" type="search" formControlName="search" placeholder="Nom du modèle…" />
+    </div>
+    @if (hasFilters) {
+      <button type="button" class="btn clear" (click)="clearFilters()">Effacer les filtres</button>
+    }
+  </form>
+
+  @if (error()) {
+    <div class="state state-error">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn" (click)="reload()">Réessayer</button>
+    </div>
+  } @else if (loading() && documents().length === 0) {
+    <p class="state">Chargement de l'historique…</p>
+  } @else if (documents().length === 0) {
+    <p class="state">
+      @if (hasFilters) { Aucun document ne correspond à ces filtres. }
+      @else { Aucun document généré pour l'instant. }
+    </p>
+  } @else {
+    <div class="table-wrapper" [class.is-loading]="loading()">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Modèle</th>
+            <th scope="col">Auteur</th>
+            <th scope="col">Valeurs</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (document of documents(); track document.id) {
+            <tr>
+              <td class="nowrap">{{ document.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>
+                {{ document.template_name }}
+                @if (document.template === null) {
+                  <span class="deleted" title="Le modèle d'origine a été supprimé">modèle supprimé</span>
+                }
+              </td>
+              <td>{{ document.generated_by_username ?? '—' }}</td>
+              <td class="values" [title]="summary(document)">{{ summary(document) }}</td>
+              <td class="nowrap">
+                <button type="button" class="btn" (click)="download(document)" [disabled]="isDownloading(document)">
+                  {{ isDownloading(document) ? 'Téléchargement…' : 'Télécharger' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPages() > 1) {
+      <nav class="pagination" aria-label="Pagination de l'historique">
+        <button type="button" class="btn" [disabled]="page() === 1" (click)="goToPage(page() - 1)">Précédent</button>
+        <span>Page {{ page() }} / {{ totalPages() }}</span>
+        <button type="button" class="btn" [disabled]="page() === totalPages()" (click)="goToPage(page() + 1)">Suivant</button>
+      </nav>
+    }
+  }
+</section>

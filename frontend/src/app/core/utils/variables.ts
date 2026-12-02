@@ -3,7 +3,7 @@
  * optional spaces, name made of letters, digits or underscores.
  * Used for live feedback while typing; the server stays the source of truth.
  */
-const VARIABLE_PATTERN = /\{\{\s*(\w+)\s*\}\}/g;
+export const VARIABLE_PATTERN = /\{\{\s*(\w+)\s*\}\}/g;
 
 /** Variable names in order of first appearance, without duplicates. */
 export function extractVariables(content: string | null | undefined): string[] {

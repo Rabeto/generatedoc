@@ -1,0 +1,118 @@
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+
+  h3 {
+    margin: 0 0 1rem;
+  }
+}
+
+.count {
+  color: #767c8c;
+  font-size: 0.9rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .filter {
+    flex: 0 1 170px;
+  }
+
+  .filter-search {
+    flex: 1 1 200px;
+  }
+
+  .clear {
+    margin-bottom: 1rem;
+  }
+}
+
+.state {
+  text-align: center;
+  color: #4a5060;
+  padding: 1rem 0;
+}
+
+.state-error {
+  color: #c0392b;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  transition: opacity 0.15s;
+
+  &.is-loading {
+    opacity: 0.5;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid #eceef3;
+  vertical-align: middle;
+}
+
+th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #767c8c;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.values {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #4a5060;
+}
+
+.deleted {
+  margin-left: 0.4rem;
+  font-size: 0.72rem;
+  color: #8a6100;
+  background: #fff4d6;
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

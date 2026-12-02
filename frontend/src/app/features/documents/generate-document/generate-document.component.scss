@@ -1,0 +1,111 @@
+.generate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+h3 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.var-name {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: #767c8c;
+  margin-left: 0.3rem;
+}
+
+.hint {
+  color: #767c8c;
+  font-size: 0.9rem;
+}
+
+.alert {
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.alert-error {
+  background: #fdf0ee;
+  color: #c0392b;
+}
+
+.alert-success {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  background: #e8f6ee;
+  color: #1e6b41;
+}
+
+.success-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+// Keep the preview in view while scrolling through long forms.
+.preview {
+  position: sticky;
+  top: 1rem;
+}
+
+.preview-sheet {
+  background: #fff;
+  border: 1px solid #e2e4ea;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  min-height: 12rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.preview-title {
+  text-align: center;
+  font-weight: 700;
+  margin-top: 0;
+}
+
+.preview-body {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+.value,
+.missing {
+  border-radius: 3px;
+  padding: 0 0.2rem;
+}
+
+.value {
+  background: #e8f6ee;
+}
+
+.missing {
+  background: #fff4d6;
+  color: #8a6100;
+  font-style: italic;
+}
+
+@media (max-width: 900px) {
+  .generate {
+    grid-template-columns: 1fr;
+  }
+}

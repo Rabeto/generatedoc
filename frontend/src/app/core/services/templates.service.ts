@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { EMPTY, Observable, expand, reduce } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
@@ -23,6 +23,15 @@ export class TemplatesService {
     return this.http.get<Paginated<DocumentTemplate>>(`${this.baseUrl}/`, {
       params: toHttpParams(params),
     });
+  }
+
+  /** Every template of the organization (follows pagination), sorted by name. */
+  listAll(): Observable<DocumentTemplate[]> {
+    return this.list({ page: 1, ordering: 'name' }).pipe(
+      // index = number of pages already fetched, so the next page is index + 2.
+      expand((page, index) => (page.next ? this.list({ page: index + 2, ordering: 'name' }) : EMPTY)),
+      reduce((all, page) => all.concat(page.results), [] as DocumentTemplate[])
+    );
   }
 
   get(id: number): Observable<DocumentTemplate> {
