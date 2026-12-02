@@ -8,3 +8,4 @@ django-filter==24.2
 docxtpl==0.16.8
 Pillow==10.4.0
 gunicorn==22.0.0
+reportlab==4.5.1
