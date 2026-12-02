@@ -1,0 +1,56 @@
+<div class="generate">
+  <form class="fields" [formGroup]="form()" (ngSubmit)="generate()" novalidate>
+    <h3>Informations à compléter</h3>
+
+    @for (name of template().variables; track name) {
+      <div class="field">
+        <label [for]="'var-' + name">
+          {{ label(name) }} <span class="var-name">{{ name }}</span>
+        </label>
+        <input [id]="'var-' + name" type="text" [formControlName]="name" [attr.aria-label]="label(name)" />
+        @if (form().controls[name].touched && form().controls[name].errors; as errors) {
+          <p class="error">
+            @if (errors['required']) { Ce champ est obligatoire. }
+            @if (errors['maxlength']) { 2 000 caractères maximum. }
+          </p>
+        }
+      </div>
+    } @empty {
+      <p class="hint">Ce modèle ne contient aucune variable : il peut être généré tel quel.</p>
+    }
+
+    @if (error()) {
+      <p class="alert alert-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (lastDocument(); as document) {
+      <div class="alert alert-success" role="status">
+        <span>
+          Document généré et téléchargé.
+          @if (downloading()) { (téléchargement en cours…) }
+        </span>
+        <span class="success-actions">
+          <button type="button" class="btn" (click)="download(document)" [disabled]="downloading()">
+            Télécharger à nouveau
+          </button>
+          <button type="button" class="btn" (click)="reset()">Nouveau document</button>
+        </span>
+      </div>
+    }
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="generating()">
+        {{ generating() ? 'Génération en cours…' : 'Générer le PDF' }}
+      </button>
+    </div>
+  </form>
+
+  <section class="preview" aria-label="Aperçu du document">
+    <h3>Aperçu</h3>
+    <div class="preview-sheet">
+      <p class="preview-title">{{ template().name }}</p>
+      <!-- Kept on one line: with white-space: pre-wrap, template indentation would show. -->
+      <p class="preview-body">@for (part of preview(); track $index) {<span [class]="part.kind">{{ part.kind === 'missing' ? label(part.text) : part.text }}</span>}</p>
+    </div>
+  </section>
+</div>
