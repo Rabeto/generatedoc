@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class Organization(models.Model):
@@ -13,6 +14,15 @@ class Organization(models.Model):
 
     class Meta:
         ordering = ["name"]
+        # One tenant per name, case-insensitively, enforced by the database
+        # so that concurrent sign-ups cannot create (or join) a duplicate.
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                name="unique_organization_name_ci",
+                violation_error_message="An organization with this name already exists.",
+            )
+        ]
 
     def __str__(self):
         return self.name
