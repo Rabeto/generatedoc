@@ -6,6 +6,7 @@
 #     génération d'un document
 
 from rest_framework import serializers
+from rest_framework.reverse import reverse
 from .models import DocumentTemplate, GeneratedDocument
 
 # Upper bounds to reject abusive payloads early.
@@ -67,6 +68,7 @@ class GenerateDocumentSerializer(serializers.Serializer):
 
 class GeneratedDocumentSerializer(serializers.ModelSerializer):
     generated_by_username = serializers.SerializerMethodField()
+    download_url = serializers.SerializerMethodField()
 
     class Meta:
         model = GeneratedDocument
@@ -79,8 +81,19 @@ class GeneratedDocumentSerializer(serializers.ModelSerializer):
             "generated_by",
             "generated_by_username",
             "created_at",
+            "download_url",
         )
         read_only_fields = fields
 
     def get_generated_by_username(self, obj) -> str | None:
         return obj.generated_by.username if obj.generated_by else None
+
+    def get_download_url(self, obj) -> str | None:
+        # Authenticated download endpoint, never the raw /media/ file URL.
+        if obj.pk is None:
+            return None
+        return reverse(
+            "generated-document-download",
+            args=[obj.pk],
+            request=self.context.get("request"),
+        )

@@ -118,3 +118,5 @@ CORS_ALLOWED_ORIGINS = os.environ.get(
     "CORS_ALLOWED_ORIGINS", "http://localhost:4200"
 ).split(",")
 CORS_ALLOW_CREDENTIALS = True
+# Let the Angular app read the downloaded file name.
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
