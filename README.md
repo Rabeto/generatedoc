@@ -155,3 +155,122 @@ mêmes dossiers ou dans `core/`.
 
 Bonne chance !
 
+---
+
+## 🛠️ Réalisation — choix techniques
+
+### Lancer le projet et les tests
+
+```bash
+cp backend/.env.example backend/.env
+docker compose up --build
+docker compose exec backend python manage.py test   # 40 tests
+```
+
+> Sous Windows, si une modification de code n'est pas prise en compte
+> (rechargement automatique non déclenché à travers le volume Docker) :
+> `docker compose restart backend` ou `docker compose restart frontend`.
+
+### API (`/api/documents/`)
+
+| Méthode | URL | Rôle |
+|---|---|---|
+| GET / POST | `templates/` | liste (pagination, `?search=`, `?category=`, `?ordering=`) / création |
+| GET / PUT / PATCH / DELETE | `templates/{id}/` | détail / modification / suppression |
+| POST | `templates/{id}/generate/` | génère le PDF à partir de `{"values": {...}}` |
+| GET | `generated/` | historique (`?template=`, `?created_after=`, `?created_before=`, `?search=`) |
+| GET | `generated/{id}/` | détail d'un document généré |
+| GET | `generated/{id}/download/` | téléchargement authentifié du PDF |
+
+Erreurs : `400` (validation, ex. `{"values": {"missing": ["adresse"]}}`),
+`401` (non connecté), `403` (utilisateur sans organisation),
+`404` (ressource inexistante **ou d'une autre organisation**), `405` (historique en lecture seule).
+
+### Modélisation
+
+- **`DocumentTemplate`** : organisation, auteur, nom, catégorie, contenu.
+  Les variables ne sont pas stockées : elles sont **calculées** à partir du
+  texte (`{{ nom }}`, regex `\{\{\s*(\w+)\s*\}\}`, ordre d'apparition, sans doublon).
+- **`GeneratedDocument`** : porte **sa propre organisation** et une **copie**
+  du nom du modèle, du texte final et des valeurs saisies. L'historique reste
+  ainsi exact et isolé même si le modèle est modifié ou supprimé
+  (`on_delete=SET_NULL`).
+- PDF stockés sous un nom aléatoire (`generated/<organisation>/<uuid>.pdf`),
+  index `(organization, -created_at)` pour l'historique.
+- Nom d'organisation **unique sans tenir compte de la casse** (contrainte en base).
+
+### Génération PDF : ReportLab
+
+| Option | Pourquoi |
+|---|---|
+| **ReportLab** ✅ | Python pur (installation par `pip`, aucun paquet système), mise en page automatique (paragraphes, sauts de page), bibliothèque mature |
+| WeasyPrint ❌ | nécessite Pango/Cairo dans l'image Docker |
+| docxtpl + docx2pdf ❌ | conversion via Word/LibreOffice ; moteur Jinja exposé au texte saisi par l'utilisateur |
+
+Version **4.5.1** : ReportLab 5 exige `Pillow>=13`, incompatible avec
+`Pillow==10.4.0` fourni par le squelette.
+
+### Sécurité
+
+- **Isolation multi-tenant** : chaque `get_queryset()` est filtré sur
+  `request.user.organization` ; `organization` et `owner` sont fixés côté
+  serveur, jamais lus dans la requête. Un accès à une ressource d'une autre
+  organisation renvoie `404`.
+- **Inscription** : le squelette utilisait `get_or_create` sur le nom de
+  l'organisation, ce qui permettait de **rejoindre un cabinet existant** en
+  tapant son nom. Corrigé : une inscription crée toujours une nouvelle
+  organisation (refus d'un nom existant, création atomique, contrainte unique en base).
+- **Fichiers** : `/media/` n'est plus servi publiquement ; le seul accès aux
+  PDF est l'endpoint `download/`, authentifié et filtré par organisation.
+- **Injection** : le texte des modèles n'est jamais évalué par un moteur de
+  templates (substitution par regex) ; il est échappé avant ReportLab.
+- **Validation** : variables manquantes ou vides refusées, clés inconnues
+  ignorées, tailles maximales (contenu 50 000, valeur 2 000 caractères).
+- **Frontend** : le JWT n'est envoyé qu'à l'API (jamais aux endpoints publics
+  ni à un autre domaine) ; un token expiré est renouvelé automatiquement et
+  la requête rejouée.
+
+### Frontend (Angular 18)
+
+- Composants standalone, **signals**, `OnPush`, nouveau control flow (`@if`, `@for`).
+- **Modèles** : liste avec recherche et pagination, formulaire typé
+  (Reactive Forms), insertion de `{{ variable }}` **à la position du curseur**,
+  détection des variables en direct.
+- **Documents** : `FormGroup` **construit dynamiquement** (un champ par
+  variable du modèle), aperçu en direct du document, génération puis
+  téléchargement automatique, historique filtrable (modèle, période,
+  recherche) avec téléchargement.
+- États gérés partout : chargement, vide, erreur avec « Réessayer », succès.
+
+### Tests
+
+40 tests backend : détection et rendu des variables, PDF, CRUD, **isolation
+entre organisations**, génération (dont le nettoyage du fichier si
+l'enregistrement en base échoue), historique, téléchargement, `/media/`
+fermé, faille d'inscription (y compris inscriptions simultanées).
+
+### Limites et améliorations possibles
+
+- **Typage des variables** : aujourd'hui toutes les variables sont du texte
+  libre. Permettre de choisir leur type (texte, date, nombre, montant, e-mail,
+  liste de choix…), par exemple avec une syntaxe `{{ date_pret:date }}` ou un
+  réglage par variable dans le modèle, afin d'afficher le bon champ dans le
+  formulaire (sélecteur de date, champ numérique…), de valider la saisie côté
+  frontend et backend, et de formater la valeur dans le PDF (date en
+  `JJ/MM/AAAA`, montant `12 500,00 €`).
+- **Catégories dans une table séparée** : la catégorie est aujourd'hui un
+  texte libre sur le modèle (risque de doublons comme « Contrat » /
+  « contrats »). Une table `Category` propre à chaque organisation (clé
+  étrangère depuis `DocumentTemplate`, nom unique par organisation) permettrait
+  de gérer la liste des catégories, de proposer un menu déroulant dans le
+  formulaire et de filtrer de façon fiable.
+- Génération **asynchrone** (Celery + Redis) pour de gros documents ou des volumes importants.
+- Stockage objet (S3) avec URL signées et durée de vie courte.
+- Rôles au sein d'une organisation et **invitations** pour rejoindre un cabinet.
+- Versionnement des modèles, export `.docx`, police TTF embarquée pour les alphabets non latins.
+- Tests frontend (unitaires et end-to-end) et intégration continue.
+- Production : `DEBUG=0`, `gunicorn`, `DJANGO_SECRET_KEY` longue et aléatoire
+  (la clé de `.env.example` est trop courte pour signer les JWT en HS256 :
+  avertissement `InsecureKeyLengthWarning` en développement).
+- Corrigé au passage : `entrypoint.sh` est converti en fins de ligne Unix
+  au build de l'image (sinon le conteneur ne démarre pas après un clone sous Windows).
