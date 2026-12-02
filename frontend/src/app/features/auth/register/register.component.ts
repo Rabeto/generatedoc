@@ -37,7 +37,13 @@ export class RegisterComponent {
       },
       error: (err) => {
         this.loading.set(false);
-        this.error.set("Erreur lors de l'inscription.");
+        // Each sign-up creates its own organization: tell the user when the
+        // name is already taken instead of a generic error.
+        this.error.set(
+          err?.error?.organization_name
+            ? 'Une organisation porte déjà ce nom. Choisissez un autre nom.'
+            : "Erreur lors de l'inscription."
+        );
         console.error(err);
       },
     });
