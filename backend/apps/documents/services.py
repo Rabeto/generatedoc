@@ -1,7 +1,6 @@
 """Business logic for document templates: variable detection, rendering
 and PDF generation."""
 import re
-from datetime import datetime
 from io import BytesIO
 from xml.sax.saxutils import escape
 
@@ -41,8 +40,8 @@ def _to_paragraph_markup(text: str) -> str:
     return escape(text).replace("\n", "<br/>")
 
 
-def build_pdf(title: str, body: str, generated_at: datetime) -> bytes:
-    """Render a simple A4 PDF with a title, the generation date and the body.
+def build_pdf(title: str, body: str) -> bytes:
+    """Render a simple A4 PDF with a title and the body.
 
     Blank lines in the body separate paragraphs; single line breaks are kept.
     """
@@ -61,13 +60,9 @@ def build_pdf(title: str, body: str, generated_at: datetime) -> bytes:
     body_style = ParagraphStyle(
         "Body", parent=styles["BodyText"], fontSize=11, leading=16, spaceAfter=10
     )
-    meta_style = ParagraphStyle(
-        "Meta", parent=styles["BodyText"], fontSize=9, textColor=colors.grey
-    )
 
     story = [
         Paragraph(_to_paragraph_markup(title), styles["Title"]),
-        Paragraph(f"Généré le {generated_at:%d/%m/%Y à %H:%M}", meta_style),
         Spacer(1, 0.8 * cm),
     ]
     normalized = body.replace("\r\n", "\n").strip()

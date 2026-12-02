@@ -64,7 +64,7 @@ class DocumentTemplateViewSet(viewsets.ModelViewSet):
         values = input_serializer.validated_data["values"]
 
         content = render_content(template.content, values)
-        pdf = build_pdf(template.name, content, timezone.localtime())
+        pdf = build_pdf(template.name, content)
 
         document = GeneratedDocument(
             organization=request.user.organization,
