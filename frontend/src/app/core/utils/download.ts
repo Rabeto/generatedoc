@@ -18,7 +18,10 @@ export function saveBlob(blob: Blob, filename: string): void {
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
+  // Some browsers ignore clicks on links that are not in the document.
+  document.body.appendChild(link);
   link.click();
+  link.remove();
   // Let the click be processed before releasing the object URL.
   setTimeout(() => URL.revokeObjectURL(url));
 }
