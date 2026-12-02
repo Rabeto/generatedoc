@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, finalize, map, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, User } from '../models/user.model';
 
@@ -11,6 +11,9 @@ const REFRESH_TOKEN_KEY = 'docgen_refresh_token';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   currentUser = signal<User | null>(null);
+
+  /** Refresh request in progress, shared by all requests that got a 401. */
+  private refreshInFlight$: Observable<string> | null = null;
 
   constructor(private http: HttpClient, private router: Router) {
     const stored = localStorage.getItem('docgen_user');
@@ -51,6 +54,36 @@ export class AuthService {
 
   getAccessToken(): string | null {
     return localStorage.getItem(ACCESS_TOKEN_KEY);
+  }
+
+  getRefreshToken(): string | null {
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
+  }
+
+  /**
+   * Exchange the refresh token for a new access token. Concurrent callers
+   * share a single request so that several expired calls trigger one refresh.
+   */
+  refreshAccessToken(): Observable<string> {
+    if (!this.refreshInFlight$) {
+      this.refreshInFlight$ = this.http
+        .post<{ access: string; refresh?: string }>(`${environment.apiUrl}/auth/refresh/`, {
+          refresh: this.getRefreshToken(),
+        })
+        .pipe(
+          tap((res) => {
+            localStorage.setItem(ACCESS_TOKEN_KEY, res.access);
+            // Refresh tokens are rotated by the backend (ROTATE_REFRESH_TOKENS).
+            if (res.refresh) {
+              localStorage.setItem(REFRESH_TOKEN_KEY, res.refresh);
+            }
+          }),
+          map((res) => res.access),
+          finalize(() => (this.refreshInFlight$ = null)),
+          shareReplay(1)
+        );
+    }
+    return this.refreshInFlight$;
   }
 
   isAuthenticated(): boolean {
