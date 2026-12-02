@@ -1,4 +1,5 @@
 from django.db import IntegrityError, transaction
+from django.utils.crypto import get_random_string
 from rest_framework import serializers, status
 from rest_framework.test import APITestCase
 
@@ -7,7 +8,7 @@ from apps.users.models import User
 from apps.users.serializers import RegisterSerializer
 
 REGISTER_URL = "/api/auth/register/"
-PASSWORD = "S3cure-pass!42"
+PASSWORD = get_random_string(20)
 
 
 def payload(username, organization_name):
