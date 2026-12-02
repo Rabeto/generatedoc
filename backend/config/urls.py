@@ -1,6 +1,4 @@
 from django.contrib import admin
-from django.conf import settings
-from django.conf.urls.static import static
 from django.urls import path, include
 
 urlpatterns = [
@@ -10,5 +8,6 @@ urlpatterns = [
     path("api/documents/", include("apps.documents.urls")),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# MEDIA_ROOT is intentionally not served: generated documents are private
+# and only downloadable through the authenticated, tenant-scoped endpoint
+# /api/documents/generated/<id>/download/.
