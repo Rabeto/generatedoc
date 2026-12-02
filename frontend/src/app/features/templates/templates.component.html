@@ -1,0 +1,98 @@
+<div class="card intro">
+  <div class="intro-header">
+    <div>
+      <p class="step">Étape 1/2 — Modèles</p>
+      <h2>Modèles de documents</h2>
+    </div>
+    @if (!formOpen()) {
+      <button type="button" class="btn btn-primary" (click)="openCreate()">+ Nouveau modèle</button>
+    }
+  </div>
+  <p>
+    Créez ici un modèle de document en rédigeant un texte libre contenant
+    des variables au format <code>{{ token('comme_ceci') }}</code>
+    (ex : <code>{{ token('nom_client') }}</code>). Une fois le modèle
+    enregistré, cliquez sur « Générer un document » pour le remplir et
+    obtenir un PDF.
+  </p>
+</div>
+
+@if (formOpen()) {
+  <app-template-form [template]="editing()" (saved)="onSaved($event)" (cancelled)="closeForm()" />
+}
+
+@if (notice()) {
+  <p class="notice" role="status">
+    {{ notice() }}
+    <button type="button" class="link" (click)="notice.set(null)" aria-label="Fermer">×</button>
+  </p>
+}
+
+<div class="toolbar">
+  <input
+    type="search"
+    [formControl]="search"
+    placeholder="Rechercher un modèle (nom ou contenu)…"
+    aria-label="Rechercher un modèle"
+  />
+  <span class="count">{{ count() }} modèle{{ count() > 1 ? 's' : '' }}</span>
+</div>
+
+@if (error()) {
+  <div class="card state state-error">
+    <p>{{ error() }}</p>
+    <button type="button" class="btn" (click)="reload()">Réessayer</button>
+  </div>
+} @else if (loading() && templates().length === 0) {
+  <div class="card state"><p>Chargement des modèles…</p></div>
+} @else {
+  <ul class="template-list" [class.is-loading]="loading()">
+    @for (template of templates(); track template.id) {
+      <li class="card template-item" [class.is-editing]="editing()?.id === template.id">
+        <div class="template-main">
+          <div class="template-title">
+            <h3>{{ template.name }}</h3>
+            @if (template.category) {
+              <span class="category">{{ template.category }}</span>
+            }
+          </div>
+          <div class="variables">
+            @for (name of template.variables; track name) {
+              <span class="badge">{{ token(name) }}</span>
+            } @empty {
+              <span class="muted">Aucune variable</span>
+            }
+          </div>
+          <p class="meta">
+            Modifié le {{ template.updated_at | date: 'dd/MM/yyyy à HH:mm' }}
+            @if (template.owner_username) { · par {{ template.owner_username }} }
+          </p>
+        </div>
+        <div class="template-actions">
+          <button type="button" class="btn btn-primary" (click)="generate(template)">Générer un document</button>
+          <button type="button" class="btn" (click)="openEdit(template)">Modifier</button>
+          <button type="button" class="btn btn-danger" (click)="remove(template)">Supprimer</button>
+        </div>
+      </li>
+    } @empty {
+      <li class="card state">
+        @if (search.value) {
+          <p>Aucun modèle ne correspond à « {{ search.value }} ».</p>
+        } @else {
+          <p>Aucun modèle pour l'instant.</p>
+          @if (!formOpen()) {
+            <button type="button" class="btn btn-primary" (click)="openCreate()">Créer mon premier modèle</button>
+          }
+        }
+      </li>
+    }
+  </ul>
+
+  @if (totalPages() > 1) {
+    <nav class="pagination" aria-label="Pagination">
+      <button type="button" class="btn" [disabled]="page() === 1" (click)="goToPage(page() - 1)">Précédent</button>
+      <span>Page {{ page() }} / {{ totalPages() }}</span>
+      <button type="button" class="btn" [disabled]="page() === totalPages()" (click)="goToPage(page() + 1)">Suivant</button>
+    </nav>
+  }
+}
