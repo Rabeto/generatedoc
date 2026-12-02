@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.db import IntegrityError, transaction
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
@@ -25,13 +26,30 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ("id", "username", "email", "password", "organization_name")
 
+    def validate_organization_name(self, value):
+        # Signing up always creates a new tenant: joining an existing one by
+        # typing its name would expose all of its templates and documents.
+        if Organization.objects.filter(name__iexact=value).exists():
+            raise serializers.ValidationError(
+                "An organization with this name already exists."
+            )
+        return value
+
     def create(self, validated_data):
         org_name = validated_data.pop("organization_name")
-        organization, _ = Organization.objects.get_or_create(name=org_name)
         password = validated_data.pop("password")
-        user = User(organization=organization, **validated_data)
-        user.set_password(password)
-        user.save()
+        try:
+            # Organization and user are created together or not at all.
+            with transaction.atomic():
+                organization = Organization.objects.create(name=org_name)
+                user = User(organization=organization, **validated_data)
+                user.set_password(password)
+                user.save()
+        except IntegrityError:
+            # Same name registered concurrently: the DB constraint caught it.
+            raise serializers.ValidationError(
+                {"organization_name": ["An organization with this name already exists."]}
+            )
         return user
 
 
