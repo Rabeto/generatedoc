@@ -71,3 +71,85 @@ le comportement fonctionnel ci-dessus est respecté.
 #
 # class GeneratedDocument(models.Model):
 #     ...
+
+
+import uuid
+
+from django.conf import settings
+from django.db import models
+
+from apps.organizations.models import Organization
+
+from .services import extract_variables
+
+
+class DocumentTemplate(models.Model):
+    """A reusable document body containing {{ variables }}, owned by a tenant."""
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="templates"
+    )
+    # Keep the template if its author is deleted.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="document_templates",
+    )
+    name = models.CharField(max_length=255)
+    category = models.CharField(max_length=100, blank=True)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def variables(self) -> list[str]:
+        return extract_variables(self.content)
+
+
+def generated_document_upload_to(instance, filename):
+    # Random file name so documents cannot be guessed from their URL.
+    return f"generated/{instance.organization_id}/{uuid.uuid4().hex}.pdf"
+
+
+class GeneratedDocument(models.Model):
+    """A document produced from a template, kept for the history."""
+
+    # Denormalized tenant so history stays scoped even if the template is deleted.
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="generated_documents"
+    )
+    template = models.ForeignKey(
+        DocumentTemplate,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="generated_documents",
+    )
+    # Snapshots: the history must stay readable after the template changes.
+    template_name = models.CharField(max_length=255)
+    content = models.TextField()
+    values = models.JSONField(default=dict)
+    file = models.FileField(upload_to=generated_document_upload_to)
+    generated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="generated_documents",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["organization", "-created_at"])]
+
+    def __str__(self):
+        return f"{self.template_name} ({self.created_at:%Y-%m-%d %H:%M})"
