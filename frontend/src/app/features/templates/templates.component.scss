@@ -1,0 +1,190 @@
+:host {
+  display: block;
+  max-width: 980px;
+}
+
+.intro {
+  margin-bottom: 1.5rem;
+
+  h2 {
+    margin: 0;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.intro-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+code {
+  background: #eef1fa;
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+}
+
+.notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #e8f6ee;
+  color: #1e6b41;
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+}
+
+.link {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+
+  input {
+    flex: 1;
+    margin-bottom: 0;
+  }
+}
+
+.count {
+  color: #767c8c;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.template-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: opacity 0.15s;
+
+  &.is-loading {
+    opacity: 0.5;
+  }
+}
+
+.template-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+
+  &.is-editing {
+    outline: 2px solid #2b3a67;
+  }
+}
+
+.template-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.category {
+  background: #f0f1f5;
+  color: #4a5060;
+  border-radius: 4px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.variables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.6rem 0;
+}
+
+.badge {
+  background: #eef1fa;
+  color: #2b3a67;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.meta,
+.muted {
+  color: #767c8c;
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.template-main {
+  flex: 1;
+  min-width: 0;
+}
+
+// Fixed-width action column: buttons keep the same size and never wrap,
+// however many variables the template has.
+.template-actions {
+  flex: 0 0 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  .btn {
+    width: 100%;
+    white-space: nowrap;
+  }
+}
+
+.btn-danger {
+  background: #fff;
+  color: #c0392b;
+  border: 1px solid #f0c4bf;
+}
+
+.btn-danger:hover {
+  background: #fdf0ee;
+}
+
+.state {
+  text-align: center;
+  color: #4a5060;
+}
+
+.state-error {
+  color: #c0392b;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 700px) {
+  .template-item {
+    flex-direction: column;
+  }
+
+  .template-actions {
+    flex-basis: auto;
+  }
+}

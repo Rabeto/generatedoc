@@ -1,0 +1,86 @@
+<form class="card template-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h3>{{ isEdit ? 'Modifier le modèle' : 'Nouveau modèle' }}</h3>
+
+  <div class="row">
+    <div class="field">
+      <label for="template-name">Nom *</label>
+      <input id="template-name" type="text" formControlName="name" placeholder="Reconnaissance de dette" />
+      @if (form.controls.name.touched && form.controls.name.errors; as errors) {
+        <p class="error">
+          @if (errors['required']) { Le nom est obligatoire. }
+          @if (errors['maxlength']) { 255 caractères maximum. }
+          @if (errors['server']) { {{ errors['server'] }} }
+        </p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="template-category">Catégorie</label>
+      <input id="template-category" type="text" formControlName="category" placeholder="Dette, Courrier…" />
+      @if (form.controls.category.touched && form.controls.category.errors; as errors) {
+        <p class="error">
+          @if (errors['maxlength']) { 100 caractères maximum. }
+          @if (errors['server']) { {{ errors['server'] }} }
+        </p>
+      }
+    </div>
+  </div>
+
+  <div class="insert-variable">
+    <label for="variable-name">Insérer une variable à la position du curseur</label>
+    <div class="insert-row">
+      <input
+        id="variable-name"
+        type="text"
+        [formControl]="variableName"
+        placeholder="nom_client"
+        (keydown.enter)="$event.preventDefault(); insertVariable()"
+      />
+      <button type="button" class="btn" (click)="insertVariable()">Insérer</button>
+    </div>
+    @if (variableName.touched && variableName.invalid) {
+      <p class="error">Lettres, chiffres et « _ » uniquement, sans espace.</p>
+    }
+  </div>
+
+  <label for="template-content">Contenu *</label>
+  <textarea
+    id="template-content"
+    #contentInput
+    rows="10"
+    formControlName="content"
+    [placeholder]="contentPlaceholder"
+  ></textarea>
+  @if (form.controls.content.touched && form.controls.content.errors; as errors) {
+    <p class="error">
+      @if (errors['required']) { Le contenu est obligatoire. }
+      @if (errors['maxlength']) { 50 000 caractères maximum. }
+      @if (errors['server']) { {{ errors['server'] }} }
+    </p>
+  }
+
+  <div class="detected">
+    <span class="detected-label">Variables détectées ({{ variables().length }}) :</span>
+    @for (name of variables(); track name) {
+      <button
+        type="button"
+        class="badge"
+        title="Insérer à nouveau à la position du curseur"
+        (click)="insertVariable(name)"
+      >{{ token(name) }}</button>
+    } @empty {
+      <span class="hint">aucune pour l'instant — utilisez le format {{ token('nom_variable') }}.</span>
+    }
+  </div>
+
+  @if (serverError()) {
+    <p class="error">{{ serverError() }}</p>
+  }
+
+  <div class="actions">
+    <button type="button" class="btn" (click)="cancelled.emit()" [disabled]="saving()">Annuler</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Enregistrement…' : isEdit ? 'Enregistrer les modifications' : 'Créer le modèle' }}
+    </button>
+  </div>
+</form>

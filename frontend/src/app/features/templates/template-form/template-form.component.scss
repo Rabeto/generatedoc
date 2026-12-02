@@ -1,0 +1,92 @@
+.template-form {
+  margin-bottom: 1.5rem;
+
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+textarea {
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.insert-variable {
+  background: #f5f6fa;
+  border-radius: 6px;
+  padding: 0.75rem 0.75rem 0.1rem;
+  margin-bottom: 1rem;
+}
+
+.insert-row {
+  display: flex;
+  gap: 0.5rem;
+
+  input {
+    flex: 1;
+  }
+
+  .btn {
+    align-self: flex-start;
+  }
+}
+
+.detected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.detected-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.badge {
+  border: 1px solid #c9d0e6;
+  background: #eef1fa;
+  color: #2b3a67;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.badge:hover {
+  background: #dfe4f5;
+}
+
+.hint {
+  color: #767c8c;
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 700px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
