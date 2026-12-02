@@ -21,26 +21,101 @@ import { Component } from '@angular/core';
  * particulièrement la gestion des états (chargement, erreur, succès)
  * et l'expérience de génération/téléchargement.
  */
+
+import { ChangeDetectionStrategy, OnInit, computed, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+import { DocumentTemplate, GeneratedDocument } from '../../core/models/document.model';
+import { TemplatesService } from '../../core/services/templates.service';
+import { DocumentHistoryComponent } from './document-history/document-history.component';
+import { GenerateDocumentComponent } from './generate-document/generate-document.component';
+
 @Component({
   selector: 'app-documents',
   standalone: true,
-  template: `
-    <div class="card">
-      <p class="step">Étape 2/2 — Documents</p>
-      <h2>Génération de documents</h2>
-      <p>
-        Choisissez un modèle créé à l'étape précédente : un formulaire est
-        généré automatiquement avec un champ par variable détectée.
-        Remplissez-le puis cliquez sur « Générer » pour obtenir un PDF
-        téléchargeable. Vous retrouverez ensuite ce document dans
-        l'historique ci-dessous.
-      </p>
-      <p class="todo-note">
-        TODO — à vous de jouer : formulaire dynamique de génération basé
-        sur les variables du template, + historique des documents
-        générés avec téléchargement.
-      </p>
-    </div>
-  `,
+  imports: [ReactiveFormsModule, RouterLink, GenerateDocumentComponent, DocumentHistoryComponent],
+  templateUrl: './documents.component.html',
+  styleUrl: './documents.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DocumentsComponent {}
+export class DocumentsComponent implements OnInit {
+  readonly templates = signal<DocumentTemplate[]>([]);
+  readonly loadingTemplates = signal(true);
+  readonly templatesError = signal<string | null>(null);
+  /** Shown when ?template=<id> does not match a template of the organization. */
+  readonly notFound = signal(false);
+
+  readonly templateId = new FormControl<number | null>(null);
+  private readonly selectedId = signal<number | null>(null);
+  readonly selectedTemplate = computed(
+    () => this.templates().find((template) => template.id === this.selectedId()) ?? null
+  );
+
+  /** Incremented after each generation so the history reloads. */
+  readonly historyRefresh = signal(0);
+
+  constructor(
+    private templatesService: TemplatesService,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.templateId.valueChanges.subscribe((id) => this.select(id));
+    this.loadTemplates();
+  }
+
+  loadTemplates(): void {
+    this.loadingTemplates.set(true);
+    this.templatesError.set(null);
+    this.templatesService.listAll().subscribe({
+      next: (templates) => {
+        this.templates.set(templates);
+        this.loadingTemplates.set(false);
+        this.preselectFromUrl();
+      },
+      error: () => {
+        this.loadingTemplates.set(false);
+        this.templatesError.set('Impossible de charger les modèles. Réessayez dans un instant.');
+      },
+    });
+  }
+
+  onGenerated(_document: GeneratedDocument): void {
+    this.historyRefresh.update((value) => value + 1);
+  }
+
+  /** Coming from "Générer un document" on the Templates screen. */
+  private preselectFromUrl(): void {
+    const raw = this.route.snapshot.queryParamMap.get('template');
+    if (!raw) {
+      return;
+    }
+    const id = Number(raw);
+    if (this.templates().some((template) => template.id === id)) {
+      this.templateId.setValue(id);
+    } else {
+      // Deleted template or one of another organization: never shown.
+      this.notFound.set(true);
+      this.updateUrl(null);
+    }
+  }
+
+  private select(id: number | null): void {
+    this.selectedId.set(id);
+    if (id !== null) {
+      this.notFound.set(false);
+    }
+    this.updateUrl(id);
+  }
+
+  /** Keep ?template=<id> in sync so the page can be refreshed or shared. */
+  private updateUrl(id: number | null): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { template: id },
+      replaceUrl: true,
+    });
+  }
+}

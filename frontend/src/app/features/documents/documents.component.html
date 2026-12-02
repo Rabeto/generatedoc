@@ -1,0 +1,47 @@
+<div class="card intro">
+  <p class="step">Étape 2/2 — Documents</p>
+  <h2>Génération de documents</h2>
+  <p>
+    Choisissez un modèle : un formulaire est généré automatiquement avec un
+    champ par variable détectée. Remplissez-le puis cliquez sur « Générer le
+    PDF » pour obtenir un document téléchargeable. Vous le retrouverez ensuite
+    dans l'historique ci-dessous.
+  </p>
+
+  @if (templatesError()) {
+    <div class="alert alert-error">
+      {{ templatesError() }}
+      <button type="button" class="btn" (click)="loadTemplates()">Réessayer</button>
+    </div>
+  } @else if (loadingTemplates()) {
+    <p class="muted">Chargement des modèles…</p>
+  } @else if (templates().length === 0) {
+    <p class="empty">
+      Aucun modèle pour l'instant. <a routerLink="/templates">Créez d'abord un modèle</a>.
+    </p>
+  } @else {
+    <label for="template-select">Modèle</label>
+    <select id="template-select" [formControl]="templateId">
+      <option [ngValue]="null">— Choisissez un modèle —</option>
+      @for (template of templates(); track template.id) {
+        <option [ngValue]="template.id">
+          {{ template.name }}{{ template.category ? ' · ' + template.category : '' }}
+        </option>
+      }
+    </select>
+  }
+
+  @if (notFound()) {
+    <p class="alert alert-warning">
+      Le modèle demandé est introuvable : il a peut-être été supprimé. Choisissez-en un dans la liste.
+    </p>
+  }
+</div>
+
+@if (selectedTemplate(); as template) {
+  <div class="card generate-card">
+    <app-generate-document [template]="template" (generated)="onGenerated($event)" />
+  </div>
+}
+
+<app-document-history [templates]="templates()" [refreshKey]="historyRefresh()" />

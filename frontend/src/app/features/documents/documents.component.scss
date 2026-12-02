@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  max-width: 1100px;
+}
+
+.intro,
+.generate-card {
+  margin-bottom: 1.5rem;
+}
+
+.intro h2 {
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+select {
+  max-width: 480px;
+  margin-bottom: 0;
+}
+
+.muted {
+  color: #767c8c;
+}
+
+.empty a {
+  color: #2b3a67;
+  font-weight: 600;
+}
+
+.alert {
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  margin: 0.75rem 0 0;
+}
+
+.alert-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  background: #fdf0ee;
+  color: #c0392b;
+}
+
+.alert-warning {
+  background: #fff4d6;
+  color: #8a6100;
+}
